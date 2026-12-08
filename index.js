@@ -757,6 +757,13 @@ var ordNumber = { compare: /* @__PURE__ */ ordNumberImpl(LT)(EQ)(GT), Eq0: () =>
 var ordInt = { compare: /* @__PURE__ */ ordIntImpl(LT)(EQ)(GT), Eq0: () => eqInt };
 
 // output-es/Data.String.Common/foreign.js
+var replaceAll = function(s1) {
+  return function(s2) {
+    return function(s3) {
+      return s3.replace(new RegExp(s1.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&"), "g"), s2);
+    };
+  };
+};
 var split = function(sep) {
   return function(s) {
     return s.split(sep);
@@ -2402,6 +2409,14 @@ var sortByImpl2 = function() {
     return out;
   };
 }();
+var anyImpl = function(p, xs) {
+  var len = xs.length;
+  for (var i = 0;i < len; i++) {
+    if (p(xs[i]))
+      return true;
+  }
+  return false;
+};
 // output-es/Data.Array/index.js
 var findMap = ($0) => ($1) => findMapImpl(Nothing, isJust, $0, $1);
 // output-es/Data.EuclideanRing/foreign.js

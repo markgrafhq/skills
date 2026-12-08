@@ -7,5 +7,5 @@
   "skills": "./skills/",
   "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
-  "version": "0.0.60"
+  "version": "0.0.62"
 }

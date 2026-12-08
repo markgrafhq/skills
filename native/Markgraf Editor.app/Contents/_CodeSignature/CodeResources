@@ -75,37 +75,37 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			bqrBjf3EwyRiZY06A4OGkd4YiUM=
+			kiKQcQHu5zWRuAC78nwKu9kmvz8=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"6eaac18dfdc4c32462658d3a03838691de188943" or cdhash H"706c8f33c02c59aeda1b081d6ecfc5d0e7e21a33"</string>
+			<string>cdhash H"9222907101eee73591b800bbf27c0abbd926bf3f" or cdhash H"1ad7da441775c71e5ce90a81186654da8527efef"</string>
 		</dict>
 		<key>Frameworks/libSkiaSharp.dylib</key>
 		<dict>
 			<key>cdhash</key>
 			<data>
-			ecP5QJjE5FNAhAKBGrk2VNLtRfU=
+			SmXRMzfBOEsNo+m/EpkXYRsiZ1M=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"79c3f94098c4e453408402811ab93654d2ed45f5" or cdhash H"9208224959f3c56a7d24fda0c2f8bdf887751f07"</string>
+			<string>cdhash H"4a65d13337c1384b0da3e9bf129917611b226753" or cdhash H"ff5bb976561344f054596ce0e20f784ede417d2b"</string>
 		</dict>
 		<key>MacOS/ffmpeg</key>
 		<dict>
 			<key>cdhash</key>
 			<data>
-			MA9XGYkGaWrFVdS9tYQu8X44Sz4=
+			BfXgf97Csy1wr6ifyOW73Byitq8=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"300f57198906696ac555d4bdb5842ef17e384b3e"</string>
+			<string>cdhash H"05f5e07fdec2b32d70afa89fc8e5bbdc1ca2b6af"</string>
 		</dict>
 		<key>MacOS/markgraf</key>
 		<dict>
 			<key>cdhash</key>
 			<data>
-			RxXWTjgoomASVyrmAwh9JrMVWKs=
+			HAFGG+lHR+Vo8lcF6P4bVxj0CaE=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"4715d64e3828a26012572ae603087d26b31558ab"</string>
+			<string>cdhash H"1c01461be94747e568f25705e8fe1b5718f409a1"</string>
 		</dict>
 		<key>Resources/icon.icns</key>
 		<dict>

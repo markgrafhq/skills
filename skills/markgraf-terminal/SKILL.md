@@ -42,7 +42,7 @@ markgraf "animation.markgraf" -o "animation.mp4"
 - `--still NAME` renders one named `still` or `title`; `''` selects the first one. `--frame SECONDS` renders the film at that time.
 - The output extension selects the format: `.png`, `.svg`, or `.mp4` (H.264).
 - PNG/SVG exports are transparent outside the diagram unless `--background` is requested; MP4 is opaque.
-- Use `--theme NAME` (`light`, `dark`, `blueprint`, `whiteboard`, or `isometric`) when the desired look is known. Do not infer a palette from the OS theme.
+- Use `--theme NAME` (`light`, `dark`, `blueprint` or `whiteboard`) when the desired look is known. Do not infer a palette from the OS theme.
 - `--fps`, `--scale`, `--max-width`, `--max-height`, and `--min-text-px` tune exported output. Video defaults to 60 fps.
 - Exports run headless and do not open a window.
 

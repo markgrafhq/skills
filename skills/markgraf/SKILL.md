@@ -115,7 +115,7 @@ and fix what it reports instead of working around it.
   narration cards: `**bold**`, `*italic*` or `_italic_` (only around whole
   words, so `snake_case` and `2*3*4` stay as written), `` `code` ``,
   `~~struck~~`. A line that opens with `# ` is a heading (1.5×), `## ` a
-  subheading (1.25×), both bold, `-# ` fine print (0.8×); the marker itself
+  subheading (1.25×); only headings are bold; `-# ` fine print (0.8×); the marker itself
   is not shown. A backslash keeps a marker literal: `\*`, `\_`, `\#`. Use a
   heading for a box's name above a one-line note and fine print for an
   aside; dot slides stay mostly body text.

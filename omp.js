@@ -1566,6 +1566,14 @@ var sortByImpl2 = function() {
     return out;
   };
 }();
+var anyImpl = function(p, xs) {
+  var len = xs.length;
+  for (var i = 0;i < len; i++) {
+    if (p(xs[i]))
+      return true;
+  }
+  return false;
+};
 // output-es/Data.Array/index.js
 var findMap = ($0) => ($1) => findMapImpl(Nothing, isJust, $0, $1);
 // output-es/Data.EuclideanRing/foreign.js
@@ -1585,100 +1593,22 @@ var Dark = /* @__PURE__ */ $Theme(1);
 var PaintBackground = /* @__PURE__ */ $BackgroundTransparency(0);
 var TransparentBackground = /* @__PURE__ */ $BackgroundTransparency(1);
 
-// output-es/Markgraf.Omp.Host/foreign.js
-import {
-  KITTY_PLACEHOLDER,
-  ImageProtocol,
-  TERMINAL,
-  getCellDimensions,
-  getKittyGraphics,
-  encodeKittyVirtualPlacement,
-  renderKittyPlaceholderLines,
-  matchesKey as nativeMatchesKey,
-  replaceTabs,
-  truncateToWidth
-} from "@oh-my-pi/pi-tui";
-import { sanitizeText } from "@oh-my-pi/pi-utils";
-var register = (api) => (callbacks) => () => {
-  api.setLabel("Markgraf");
-  api.registerCommand("markgraf", {
-    description: "Play a Markgraf animation; --background opts into theme paper",
-    handler: async (path, ctx) => {
-      try {
-        await callbacks.command({ ctx, signal: undefined })(path)();
-      } catch (error) {
-        ctx.ui.notify(error instanceof Error ? error.message : String(error), "error");
-      }
-    }
-  });
-  api.registerTool({
-    name: "markgraf_play",
-    label: "Markgraf",
-    description: "Play a Markgraf animation inline, transparent unless background is true",
-    parameters: api.zod.object({ path: api.zod.string(), background: api.zod.boolean().optional() }),
-    execute: async (_toolCallId, args, signal, _onUpdate, ctx) => ({
-      content: [{ type: "text", text: await callbacks.tool({ ctx, signal })(args)() }]
-    })
-  });
-};
-var cwd = (context) => () => context.ctx.cwd;
-var interactive = (context) => () => context.ctx.mode === "tui";
-var mount = (context) => (createComponent) => () => context.ctx.ui.custom((tui, theme, _keybindings, done) => {
-  const component = createComponent({ tui, theme, done: (value) => () => done(value) })();
-  return {
-    render: (width) => component.render(width)(),
-    handleInput: (data) => component.handleInput(data)(),
-    invalidate: () => component.invalidate(),
-    dispose: () => component.dispose()
-  };
-}, { signal: context.signal });
-var size = (tui) => () => {
-  const { widthPx, heightPx } = getCellDimensions();
-  return {
-    columns: tui.terminal.columns,
-    rows: tui.terminal.rows,
-    cellWidth: widthPx,
-    cellHeight: heightPx
+// output-es/Data.String.Common/foreign.js
+var replaceAll = function(s1) {
+  return function(s2) {
+    return function(s3) {
+      return s3.replace(new RegExp(s1.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&"), "g"), s2);
+    };
   };
 };
-var supportsImages = () => TERMINAL.imageProtocol === ImageProtocol.Kitty && getKittyGraphics().unicodePlaceholders;
-var createImage = (tui) => () => {
-  const key = crypto.randomUUID();
-  const id = tui.imageBudget.acquireId(key);
-  return { key, id, marker: `\x1B[38;2;${id >> 16 & 255};${id >> 8 & 255};${id & 255}m` };
+var split = function(sep) {
+  return function(s) {
+    return s.split(sep);
+  };
 };
-var placeholderRows = (image) => (columns) => (rows) => renderKittyPlaceholderLines({ imageId: image.id, placementId: 1, columns, rows });
-var observeImage = (tui) => (image) => () => {
-  if (tui.imageBudget.observe(image.id))
-    return false;
-  tui.imageBudget.enqueueTransmit(image.id, "");
-  return true;
+var trim = function(s) {
+  return s.trim();
 };
-var transmit = (tui) => (image) => (columns) => (rows) => (frame) => () => {
-  const name = Buffer.from(frame.name, "utf8").toString("base64");
-  tui.terminal.write(`\x1B_Ga=t,f=32,t=s,q=0,i=${image.id},s=${frame.width},v=${frame.height},S=${frame.byteLength};${name}\x1B\\` + encodeKittyVirtualPlacement({ imageId: image.id, placementId: 1, columns, rows }));
-};
-var onAcknowledgement = (tui) => (image) => (callback) => () => tui.addInputListener((data) => {
-  const reply = /^\x1b_G([^;]*);([\s\S]*)\x1b\\$/.exec(data);
-  if (!reply)
-    return;
-  const id = /(?:^|,)i=(\d+)(?:,|$)/.exec(reply[1]);
-  if (!id || Number(id[1]) !== image.id)
-    return;
-  callback(reply[2])();
-  return { consume: true };
-});
-var onPaint = (tui) => (image) => (callback) => () => tui.addPaintListener((paint) => callback({
-  visible: paint.viewport.some((line) => line.includes(KITTY_PLACEHOLDER) && line.includes(image.marker)),
-  alt: paint.alt,
-  reset: paint.reset
-})());
-var releaseImage = (tui) => (image) => () => tui.imageBudget.release(image.key);
-var requestRender = (tui) => () => tui.requestRender();
-var formatLine = (theme) => (width) => (line) => truncateToWidth(theme.fg("muted", replaceTabs(sanitizeText(line).replaceAll(`
-`, " "))), width);
-var matchesKey = (data) => (key) => nativeMatchesKey(data, key);
-var isLight = (theme) => theme.isLight;
 // output-es/Data.Number/foreign.js
 var isFiniteImpl = isFinite;
 var ceil = Math.ceil;
@@ -1738,59 +1668,6 @@ var unsafeClamp = (x) => {
   }
   if ($0.tag === 1) {
     return $0._1;
-  }
-  fail();
-};
-
-// output-es/Data.Number.Format/foreign.js
-function wrap(method) {
-  return function(d) {
-    return function(num) {
-      return method.apply(num, [d]);
-    };
-  };
-}
-var toPrecisionNative = wrap(Number.prototype.toPrecision);
-var toFixedNative = wrap(Number.prototype.toFixed);
-var toExponentialNative = wrap(Number.prototype.toExponential);
-
-// output-es/Data.Number.Format/index.js
-var $Format = (tag, _1) => ({ tag, _1 });
-var clamp = (low) => (hi) => (x) => {
-  const v = ordInt.compare(low)(x);
-  const $0 = (() => {
-    if (v === 0) {
-      return x;
-    }
-    if (v === 2) {
-      return low;
-    }
-    if (v === 1) {
-      return low;
-    }
-    fail();
-  })();
-  const v$1 = ordInt.compare(hi)($0);
-  if (v$1 === 0) {
-    return hi;
-  }
-  if (v$1 === 2) {
-    return hi;
-  }
-  if (v$1 === 1) {
-    return $0;
-  }
-  fail();
-};
-var toStringWith = (v) => {
-  if (v.tag === 0) {
-    return toPrecisionNative(v._1);
-  }
-  if (v.tag === 1) {
-    return toFixedNative(v._1);
-  }
-  if (v.tag === 2) {
-    return toExponentialNative(v._1);
   }
   fail();
 };
@@ -1871,15 +1748,311 @@ var contains = (pat) => {
   };
 };
 
-// output-es/Data.String.Common/foreign.js
-var split = function(sep) {
-  return function(s) {
-    return s.split(sep);
+// output-es/Data.String.Regex/foreign.js
+var regexImpl = function(left) {
+  return function(right) {
+    return function(s1) {
+      return function(s2) {
+        try {
+          return right(new RegExp(s1, s2));
+        } catch (e) {
+          return left(e.message);
+        }
+      };
+    };
   };
 };
-var trim = function(s) {
-  return s.trim();
+var _match = function(just) {
+  return function(nothing) {
+    return function(r) {
+      return function(s) {
+        var m = s.match(r);
+        if (m == null || m.length === 0) {
+          return nothing;
+        } else {
+          for (var i = 0;i < m.length; i++) {
+            m[i] = m[i] == null ? nothing : just(m[i]);
+          }
+          return just(m);
+        }
+      };
+    };
+  };
 };
+// output-es/Data.String.Regex/index.js
+var regex = (s) => (f) => regexImpl(Left)(Right)(s)((f.global ? "g" : "") + (f.ignoreCase ? "i" : "") + (f.multiline ? "m" : "") + (f.dotAll ? "s" : "") + (f.sticky ? "y" : "") + (f.unicode ? "u" : ""));
+var match = /* @__PURE__ */ _match(Just)(Nothing);
+
+// output-es/Data.String.Regex.Flags/index.js
+var noFlags = { global: false, ignoreCase: false, multiline: false, dotAll: false, sticky: false, unicode: false };
+
+// output-es/Data.String.Regex.Unsafe/index.js
+var unsafeRegex = (s) => (f) => {
+  const $0 = regex(s)(f);
+  if ($0.tag === 0) {
+    return _crashWith($0._1);
+  }
+  if ($0.tag === 1) {
+    return $0._1;
+  }
+  fail();
+};
+
+// output-es/Markgraf.Omp.Kitty/index.js
+var transmitCommand = (id) => (frame) => (encodedName) => "\x1B_Ga=t,f=32,t=s,q=0,i=" + showIntImpl(id) + ",s=" + showIntImpl(frame.width) + ",v=" + showIntImpl(frame.height) + ",S=" + showIntImpl(frame.byteLength) + ";" + encodedName + "\x1B\\";
+var placementVisible = (placeholder) => (marker) => (viewport) => anyImpl((line) => contains(placeholder)(line) && contains(marker)(line), viewport);
+var imageMarker = (id) => "\x1B[38;2;" + showIntImpl(id >> 16 & 255) + ";" + showIntImpl(id >> 8 & 255) + ";" + showIntImpl(id >> 0 & 255) + "m";
+var acknowledgedPayload = (id) => (input) => {
+  const imageIdKey = unsafeRegex("(?:^|,)i=(\\d+)(?:,|$)")(noFlags);
+  const $0 = match(unsafeRegex("^\\x1b_G([^;]*);([\\s\\S]*)\\x1b\\\\$")(noFlags))(input);
+  if ($0.tag === 1) {
+    if (1 < $0._1.length) {
+      if ($0._1[1].tag === 1) {
+        if (2 < $0._1.length) {
+          if ($0._1[2].tag === 1) {
+            const $1 = match(imageIdKey)($0._1[1]._1);
+            if ($1.tag === 1) {
+              if (1 < $1._1.length) {
+                const $2 = (() => {
+                  if ($1._1[1].tag === 1) {
+                    return fromString($1._1[1]._1);
+                  }
+                  if ($1._1[1].tag === 0) {
+                    return Nothing;
+                  }
+                  fail();
+                })();
+                if ($2.tag === 1) {
+                  if ($2._1 === id) {
+                    return $Maybe(1, $0._1[2]._1);
+                  }
+                  return Nothing;
+                }
+                if ($2.tag === 0) {
+                  return Nothing;
+                }
+                fail();
+              }
+              return Nothing;
+            }
+            if ($1.tag === 0) {
+              return Nothing;
+            }
+            fail();
+          }
+          if ($0._1[2].tag === 0) {
+            return Nothing;
+          }
+          fail();
+        }
+        return Nothing;
+      }
+      if ($0._1[1].tag === 0) {
+        return Nothing;
+      }
+      fail();
+    }
+    return Nothing;
+  }
+  if ($0.tag === 0) {
+    return Nothing;
+  }
+  fail();
+};
+
+// output-es/Unsafe.Reference/foreign.js
+function reallyUnsafeRefEq(a) {
+  return function(b) {
+    return a === b;
+  };
+}
+// output-es/Markgraf.Omp.Host/foreign.js
+import {
+  KITTY_PLACEHOLDER,
+  ImageProtocol,
+  TERMINAL,
+  getCellDimensions,
+  getKittyGraphics,
+  encodeKittyVirtualPlacement,
+  renderKittyPlaceholderLines,
+  matchesKey as nativeMatchesKey,
+  replaceTabs as nativeReplaceTabs,
+  truncateToWidth as nativeTruncateToWidth
+} from "@oh-my-pi/pi-tui";
+import { sanitizeText as nativeSanitizeText } from "@oh-my-pi/pi-utils";
+var register = (api) => (callbacks) => () => {
+  api.setLabel("Markgraf");
+  api.registerCommand("markgraf", {
+    description: "Play a Markgraf animation; --background opts into theme paper",
+    handler: async (path, ctx) => {
+      try {
+        await callbacks.command({ ctx, signal: undefined })(path)();
+      } catch (error) {
+        ctx.ui.notify(error instanceof Error ? error.message : String(error), "error");
+      }
+    }
+  });
+  api.registerTool({
+    name: "markgraf_play",
+    label: "Markgraf",
+    description: "Play a Markgraf animation inline, transparent unless background is true",
+    parameters: api.zod.object({ path: api.zod.string(), background: api.zod.boolean().optional() }),
+    execute: async (_toolCallId, args, signal, _onUpdate, ctx) => ({
+      content: [{ type: "text", text: await callbacks.tool({ ctx, signal })(args)() }]
+    })
+  });
+};
+var cwd = (context) => () => context.ctx.cwd;
+var interactive = (context) => () => context.ctx.mode === "tui";
+var mount = (context) => (createComponent) => () => context.ctx.ui.custom((tui, theme, _keybindings, done) => {
+  const component = createComponent({ tui, theme, done: (value) => () => done(value) })();
+  return {
+    render: (width) => component.render(width)(),
+    handleInput: (data) => component.handleInput(data)(),
+    invalidate: () => component.invalidate(),
+    dispose: () => component.dispose()
+  };
+}, { signal: context.signal });
+var terminalSize = (tui) => () => ({ columns: tui.terminal.columns, rows: tui.terminal.rows });
+var cellDimensions = () => getCellDimensions();
+var terminalImageProtocol = () => TERMINAL.imageProtocol;
+var kittyImageProtocol = ImageProtocol.Kitty;
+var kittyUnicodePlaceholders = () => getKittyGraphics().unicodePlaceholders;
+var randomKey = () => crypto.randomUUID();
+var acquireImageId = (tui) => (key) => () => tui.imageBudget.acquireId(key);
+var renderPlaceholderLines = (placement) => renderKittyPlaceholderLines(placement);
+var budgetObserve = (tui) => (id) => () => tui.imageBudget.observe(id);
+var enqueueTransmit = (tui) => (id) => (content) => () => tui.imageBudget.enqueueTransmit(id, content);
+var writeTerminal = (tui) => (text) => () => tui.terminal.write(text);
+var virtualPlacement = (placement) => encodeKittyVirtualPlacement(placement);
+var base64Utf8 = (text) => Buffer.from(text, "utf8").toString("base64");
+var addInputListener = (tui) => (listener) => () => tui.addInputListener((data) => listener(data)());
+var consumeInput = { consume: true };
+var passInput = undefined;
+var addPaintListener = (tui) => (listener) => () => tui.addPaintListener((paint) => listener(paint)());
+var kittyPlaceholder = KITTY_PLACEHOLDER;
+var releaseImageKey = (tui) => (key) => () => tui.imageBudget.release(key);
+var requestRender = (tui) => () => tui.requestRender();
+var truncateToWidth = (text) => (width) => nativeTruncateToWidth(text, width);
+var muted = (theme) => (text) => theme.fg("muted", text);
+var replaceTabs = (text) => nativeReplaceTabs(text);
+var sanitizeText = (text) => nativeSanitizeText(text);
+var matchesKey = (data) => (key) => nativeMatchesKey(data, key);
+var isLight = (theme) => theme.isLight;
+
+// output-es/Markgraf.Omp.Host/index.js
+var supportsImages = () => {
+  const protocol = terminalImageProtocol();
+  if (reallyUnsafeRefEq(protocol)(kittyImageProtocol)) {
+    return kittyUnicodePlaceholders();
+  }
+  return false;
+};
+var size = (tui) => {
+  const $0 = terminalSize(tui);
+  return () => {
+    const terminal = $0();
+    const cell = cellDimensions();
+    return { columns: terminal.columns, rows: terminal.rows, cellWidth: cell.widthPx, cellHeight: cell.heightPx };
+  };
+};
+var transmit = (tui) => (image) => (columns) => (rows) => (frame) => writeTerminal(tui)(transmitCommand(image.id)(frame)(base64Utf8(frame.name)) + virtualPlacement({
+  imageId: image.id,
+  placementId: 1,
+  columns,
+  rows
+}));
+var onPaint = (tui) => (image) => (callback) => addPaintListener(tui)((x) => callback({
+  visible: placementVisible(kittyPlaceholder)(image.marker)(x.viewport),
+  alt: x.alt,
+  reset: x.reset
+}));
+var onAcknowledgement = (tui) => (image) => (callback) => addInputListener(tui)((input) => {
+  const v = acknowledgedPayload(image.id)(input);
+  if (v.tag === 0) {
+    return () => passInput;
+  }
+  if (v.tag === 1) {
+    const $0 = callback(v._1);
+    return () => {
+      $0();
+      return consumeInput;
+    };
+  }
+  fail();
+});
+var observeImage = (tui) => (image) => {
+  const $0 = budgetObserve(tui)(image.id);
+  return () => {
+    const known = $0();
+    if (known) {
+      return false;
+    }
+    enqueueTransmit(tui)(image.id)("")();
+    return true;
+  };
+};
+var formatLine = (theme) => (width) => (line) => truncateToWidth(muted(theme)(replaceTabs(replaceAll(`
+`)(" ")(sanitizeText(line)))))(width);
+var createImage = (tui) => () => {
+  const key = randomKey();
+  const id = acquireImageId(tui)(key)();
+  return { key, id, marker: imageMarker(id) };
+};
+
+// output-es/Data.Number.Format/foreign.js
+function wrap(method) {
+  return function(d) {
+    return function(num) {
+      return method.apply(num, [d]);
+    };
+  };
+}
+var toPrecisionNative = wrap(Number.prototype.toPrecision);
+var toFixedNative = wrap(Number.prototype.toFixed);
+var toExponentialNative = wrap(Number.prototype.toExponential);
+
+// output-es/Data.Number.Format/index.js
+var $Format = (tag, _1) => ({ tag, _1 });
+var clamp = (low) => (hi) => (x) => {
+  const v = ordInt.compare(low)(x);
+  const $0 = (() => {
+    if (v === 0) {
+      return x;
+    }
+    if (v === 2) {
+      return low;
+    }
+    if (v === 1) {
+      return low;
+    }
+    fail();
+  })();
+  const v$1 = ordInt.compare(hi)($0);
+  if (v$1 === 0) {
+    return hi;
+  }
+  if (v$1 === 2) {
+    return hi;
+  }
+  if (v$1 === 1) {
+    return $0;
+  }
+  fail();
+};
+var toStringWith = (v) => {
+  if (v.tag === 0) {
+    return toPrecisionNative(v._1);
+  }
+  if (v.tag === 1) {
+    return toFixedNative(v._1);
+  }
+  if (v.tag === 2) {
+    return toExponentialNative(v._1);
+  }
+  fail();
+};
+
 // output-es/Effect.Timer/foreign.js
 function setTimeoutImpl(ms) {
   return function(fn) {
@@ -2864,6 +3037,7 @@ var defaultOptions = { typeTag: "type", valueTag: "value", toConstructorName: (x
 // output-es/Markgraf.Animation.Variables/index.js
 var variableEditOptions = { ...defaultOptions, toConstructorName: /* @__PURE__ */ drop(4) };
 var dictionaryValueOptions = { ...defaultOptions, toConstructorName: /* @__PURE__ */ drop(4) };
+
 // output-es/Markgraf.Animation.Style/index.js
 var $Role = (tag) => tag;
 var Accent = /* @__PURE__ */ $Role(0);
@@ -3375,9 +3549,6 @@ var launch = (executable) => (path) => (theme) => (transparency) => (receive) =>
       }
       if (theme === 3) {
         return "whiteboard";
-      }
-      if (theme === 4) {
-        return "isometric";
       }
       fail();
     })(),
@@ -4211,7 +4382,7 @@ var createPlayer = (request) => (surface) => {
       transmit: transmit(surface.tui)(image),
       onAcknowledgement: (acknowledge) => onAcknowledgement(surface.tui)(image)((x) => acknowledge(x === "OK" ? Consumed2 : $Acknowledgement(3, "Kitty shared-memory transfer failed: " + x))),
       onPaint: onPaint(surface.tui)(image),
-      releaseImage: releaseImage(surface.tui)(image),
+      releaseImage: releaseImageKey(surface.tui)(image.key),
       requestRender: requestRender(surface.tui),
       done: (x) => surface.done((() => {
         if (x.tag === 0) {
@@ -4237,12 +4408,11 @@ var createPlayer = (request) => (surface) => {
             if (cached.columns === view.size.columns && cached.rows === view.size.rows) {
               return cached.lines;
             }
-            const lines = placeholderRows(image)(view.size.columns)(view.size.rows);
+            const lines = renderPlaceholderLines({ imageId: image.id, placementId: 1, columns: view.size.columns, rows: view.size.rows });
             rowsRef = { columns: view.size.columns, rows: view.size.rows, lines };
             return lines;
           })();
-          const line = formatLine(surface.theme)(width);
-          return [line(view.status), ...rows, line("? ask · " + view.footer)];
+          return [formatLine(surface.theme)(width)(view.status), ...rows, formatLine(surface.theme)(width)("? ask · " + view.footer)];
         };
       },
       handleInput: (key) => {

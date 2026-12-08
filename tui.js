@@ -1662,6 +1662,14 @@ var sortByImpl2 = function() {
     return out;
   };
 }();
+var anyImpl = function(p, xs) {
+  var len = xs.length;
+  for (var i = 0;i < len; i++) {
+    if (p(xs[i]))
+      return true;
+  }
+  return false;
+};
 // output-es/Data.Array/index.js
 var findMap = ($0) => ($1) => findMapImpl(Nothing, isJust, $0, $1);
 // output-es/Data.EuclideanRing/foreign.js
@@ -1945,6 +1953,13 @@ var toStringWith = (v) => {
 };
 
 // output-es/Data.String.Common/foreign.js
+var replaceAll = function(s1) {
+  return function(s2) {
+    return function(s3) {
+      return s3.replace(new RegExp(s1.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&"), "g"), s2);
+    };
+  };
+};
 var split = function(sep) {
   return function(s) {
     return s.split(sep);
@@ -2779,6 +2794,45 @@ var defaultOptions = { typeTag: "type", valueTag: "value", toConstructorName: (x
 // output-es/Markgraf.Animation.Variables/index.js
 var variableEditOptions = { ...defaultOptions, toConstructorName: /* @__PURE__ */ drop(4) };
 var dictionaryValueOptions = { ...defaultOptions, toConstructorName: /* @__PURE__ */ drop(4) };
+
+// output-es/Data.String.Regex/foreign.js
+var regexImpl = function(left) {
+  return function(right) {
+    return function(s1) {
+      return function(s2) {
+        try {
+          return right(new RegExp(s1, s2));
+        } catch (e) {
+          return left(e.message);
+        }
+      };
+    };
+  };
+};
+var _match = function(just) {
+  return function(nothing) {
+    return function(r) {
+      return function(s) {
+        var m = s.match(r);
+        if (m == null || m.length === 0) {
+          return nothing;
+        } else {
+          for (var i = 0;i < m.length; i++) {
+            m[i] = m[i] == null ? nothing : just(m[i]);
+          }
+          return just(m);
+        }
+      };
+    };
+  };
+};
+// output-es/Data.String.Regex/index.js
+var regex = (s) => (f) => regexImpl(Left)(Right)(s)((f.global ? "g" : "") + (f.ignoreCase ? "i" : "") + (f.multiline ? "m" : "") + (f.dotAll ? "s" : "") + (f.sticky ? "y" : "") + (f.unicode ? "u" : ""));
+var match = /* @__PURE__ */ _match(Just)(Nothing);
+
+// output-es/Data.String.Regex.Flags/index.js
+var noFlags = { global: false, ignoreCase: false, multiline: false, dotAll: false, sticky: false, unicode: false };
+
 // output-es/Markgraf.Animation.Style/index.js
 var $Role = (tag) => tag;
 var Accent = /* @__PURE__ */ $Role(0);
@@ -2874,6 +2928,12 @@ var coerce = (rej) => {
   }
   fail();
 };
+// output-es/Unsafe.Reference/foreign.js
+function reallyUnsafeRefEq(a) {
+  return function(b) {
+    return a === b;
+  };
+}
 // output-es/Yoga.WebProletarian.Runtime/foreign.js
 var monotonicNowMilliseconds = () => globalThis.performance.now();
 // output-es/Markgraf.Animation.Player.Playback/index.js
@@ -3290,9 +3350,6 @@ var launch = (executable) => (path) => (theme) => (transparency) => (receive) =>
       }
       if (theme === 3) {
         return "whiteboard";
-      }
-      if (theme === 4) {
-        return "isometric";
       }
       fail();
     })(),

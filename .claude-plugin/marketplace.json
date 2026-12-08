@@ -3,7 +3,7 @@
   "owner": {
     "name": "markgrafhq"
   },
-  "description": "Markgraf skills for coding agents: write animated system diagrams and play them in the terminal.",
+  "description": "Markgraf skills for coding agents: write animated system diagrams, check them and render them to stills and videos.",
   "plugins": [
     {
       "name": "markgraf",
