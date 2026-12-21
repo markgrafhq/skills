@@ -37,7 +37,9 @@ skills.sh install uses `markgraf` on your `PATH`; get it with
 
 | Skill | What it does |
 |---|---|
-| `markgraf` | Writes films that explain a system, protocol or concept: the story, the diagram, the text on the dots, values and calculations. Ships with reference films and checks every draft with `markgraf --check`. |
+| `markgraf` | Explains what happened with a diagram instead of a wall of text. Includes runnable examples of travelling messages, nested boxes and moving data. |
+| `markgraf-cold-read` | Finds the first phrase or visual a newcomer can't follow without later context. Works on scripts, screenshots and films. |
+| `markgraf-review` | Checks whether the action explains the result. Ask for a blind audience review to compare what fresh readers infer from the opening, an interruption, a missed handoff and the complete film. |
 | `markgraf-terminal` | Validates `.markgraf` files, exports stills, frames, sequence diagrams and MP4 videos, and opens films in the native editor through the CLI. |
 | `markgraf-only` | Opt-in mode that answers in Markgraf. Say "Markgraf-only mode", or "Markgraf above 320 characters" for long answers only; "normal answers" turns it off. |
 

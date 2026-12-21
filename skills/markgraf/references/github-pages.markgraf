@@ -1,0 +1,34 @@
+# https://github.com/cli/cli/pull/8620
+# pkg/cmd/api/pagination_test.go: TestJsonArrayWriter, multiple arrays.
+# REST arrays piped to a script, no color, headers, filter or template.
+min-font-size 9
+still "A script fetches IDs from GitHub" {
+  + api "GitHub REST API" {style: info}
+  + api.page1 = "[1,2]"
+  + api.page2 = "[3]"
+  + script |`gh api --paginate`
+Fetch all IDs| {width: 176, transition: flip}
+  + api -> script
+}
+attention api.page1
+api ~> script
+attention clear
+~ script |`gh api --paginate`
+`[1,2`|
+attention api.page2
+api ~> script
+attention clear
+~ script |`gh api --paginate`
+`[1,2,3]`|
+step flat
+still "No boundary between pages" {}
+
+step slurp
+~ script |`--paginate --slurp`
+`[{{a: ?}},{{b: ?}}]`|
+copy api.page1 -> script slot a
+copy api.page2 -> script slot b
+still "Two pages in one outer array" {}
+~ script |**One array per page**
+`[{{a: [1,2]}},{{b: [3]}}]`|
+still "One array per page" {}

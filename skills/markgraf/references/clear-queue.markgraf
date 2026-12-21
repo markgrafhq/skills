@@ -1,0 +1,48 @@
+# https://github.com/sindresorhus/p-limit/pull/109
+# Two calls, concurrency: 1. Only B is still in the queue.
+min-font-size 8
+still "Upload two photos, one at a time" {
+  + fn |Before #109
+`limitFunction`| {transition: flip, width: 118}
+  + a |**Photo A**
+Uploading| {transition: flip, style: info, width: 90}
+  + b |**Photo B**
+Queued| {transition: flip, style: warning, width: 90}
+  + fn -> a
+  + fn -> b
+}
+~ fn |`clearQueue()`
+**TypeError**|
+still "The wrapper cannot reach the queue" {}
+
+~ fn |After #109
+`+ clearQueue()`|
+fn ~> b {style: warning}
+~ b |**Photo B**
+Removed|
+into b
+out
+~ b |**Photo B**
+`AbortError`|
+~ a |**Photo A**
+Uploaded|
+~ fn |**Only A uploaded**
+B never started|
+still "A completes normally, B rejects" {}
+
+inside b {
+  still "What happens to B's promise?" {
+    + opt |Reject on
+clear?| {shape: diamond, width: 122}
+    + wait |**No · default**
+Pending| {transition: flip, style: warning, width: 106}
+    + fail |**Yes · reject**
+`AbortError`| {transition: flip, style: danger, width: 106}
+    + opt -> wait
+    + opt -> fail
+  }
+  opt ~> fail {style: danger}
+  ~ fail |**B rejects**
+`AbortError`|
+  still "Reject on clear is enabled in the PR test" {}
+}

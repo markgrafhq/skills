@@ -1,0 +1,30 @@
+# https://github.com/python/cpython/pull/18939
+# Objects/unicodeobject.c: _PyUnicode_XStrip vs unicode_removeprefix_impl.
+# Illustrative subject. lstrip hasn't changed; removeprefix is a new API.
+still "A mail app wants the original subject" {
+  + mail |Email subject: `RE:RENT`
+Remove the reply tag `RE:`| {transition: flip}
+  + mail.subject = ["R", "E", ":", "R", "E", "N", "T"]
+  ~ mail.subject blackboard
+}
+~ mail |`lstrip("RE:")`
+Strip any leading R, E or colon|
+~ mail.subject strike: 0..2
+step extra
+~ mail.subject circle: 3
+~ mail.subject strike: 3..4
+~ mail.subject circle: none
+~ mail |`lstrip("RE:")`
+Subject: **NT**|
+still "Two letters of RENT are gone too" {}
+
+step replay
+still "Same email, new method" {
+  ~ mail.subject strike: none
+  ~ mail |New: `removeprefix("RE:")`
+Match the whole tag once|
+}
+~ mail.subject strike: 0..2
+~ mail |`removeprefix("RE:")`
+Subject: **RENT**|
+still "The R of RENT survives" {}

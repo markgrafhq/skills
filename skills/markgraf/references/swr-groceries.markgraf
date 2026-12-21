@@ -1,0 +1,55 @@
+# https://github.com/vercel/swr/pull/1970
+# Two overlapping edits to one key; both reject. List and undo display
+# complete snapshots corresponding to 0, 1 and 2 in the regression test.
+# The older failure is superseded. Stop at rollback, before any refetch.
+min-font-size 9
+step before_start
+still "Start an empty shopping list" {
+  + shop |# Shopping list| {transition: flip, width: 258, fill: 125deg #122B36 -> #132033, line: #75E5CF, text: #F1FFFC}
+  + shop.list = "Empty"
+}
+still "Undo" {
+  + shop.undo = "–"
+}
+~ shop |# Shopping list
+Add milk|
+copy shop.list -> shop.undo: Back up the list.
+~ shop.list = "Milk"
+step before_second
+~ shop |# Add eggs
+Milk is still saving|
+copy shop.list -> shop.undo: Milk overwrites the backup.
+~ shop.list = "Milk, Eggs"
+step before_fail
+~ shop |# Both saves failed|
+step before_restore
+copy shop.undo -> shop.list: Undo restores milk.
+~ shop |# Milk came back
+Nothing was saved|
+step before_result
+still "Milk is only on this screen" {}
+
+step reset
+par {
+  ~ shop |# After the fix
+Add milk|
+  ~ shop.list = "Empty"
+  ~ shop.undo = "–"
+}
+step after_start
+copy shop.list -> shop.undo: Back up the list.
+~ shop.list = "Milk"
+step after_second
+~ shop |# Add eggs
+Keep the original list|
+attention shop.undo
+attention clear
+~ shop.list = "Milk, Eggs"
+step after_fail
+~ shop |# Both saves failed|
+step after_restore
+copy shop.undo -> shop.list: Undo removes both.
+~ shop |# Empty again
+Nothing was saved|
+step after_result
+still "Back to the original list" {}

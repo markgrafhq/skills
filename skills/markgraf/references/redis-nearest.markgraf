@@ -1,0 +1,52 @@
+# https://github.com/redis/redis/pull/8326
+# src/geo.c: georadiusGeneric, ascending COUNT 2 WITHDIST.
+# Seven illustrative café distances after the radius filter. Show the old
+# qsort result, then the actual src/pqsort.c swaps for this input and range.
+still "Find the two closest cafés" {
+  + geo |Two nearest cafés
+7 matches within 8 km| {transition: flip}
+  + geo.km = [6, 2, 7, 3, 5, 1, 4]
+}
+~ geo |Before: sort all 7
+Return only the first 2|
+par {
+  ~ geo.km[0] = 1
+  ~ geo.km[2] = 3
+  ~ geo.km[3] = 4
+  ~ geo.km[5] = 6
+  ~ geo.km[6] = 7
+}
+~ geo.km range: 0..1
+still "The other five never reach the map" {}
+
+step replay
+still "Same search with partial sorting" {
+  ~ geo.km range: none
+  ~ geo.km[0] = 6
+  ~ geo.km[2] = 7
+  ~ geo.km[3] = 3
+  ~ geo.km[5] = 1
+  ~ geo.km[6] = 4
+  ~ geo |After: split at 3 km
+Nearer left, farther right|
+  ~ geo.km pointer pivot: 3
+}
+par {
+  ~ geo.km swap 0 3
+  ~ geo.km pointer pivot: 0
+}
+~ geo.km swap 2 5
+par {
+  ~ geo.km swap 0 2
+  ~ geo.km pointer pivot: 2
+}
+step tail
+~ geo |Two cafés beat 3 km
+No need to sort the right side|
+~ geo.km range: 3..6
+still "6, 5, 7, 4 stay out of order" {}
+~ geo.km pointer pivot: none
+~ geo.km range: 0..1
+~ geo |Same two cafés
+**1 km** and **2 km** away|
+still "Same answer, less sorting" {}

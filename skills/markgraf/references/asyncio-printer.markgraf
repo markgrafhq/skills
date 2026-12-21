@@ -1,0 +1,76 @@
+# https://github.com/python/cpython/pull/1031
+min-font-size 5
+step setup
+still "The asyncio bug" {
+  + problem |Python’s asyncio library uses locks to
+let tasks take turns. A bug could leave
+a task stuck even when the lock was free.| {shape: exposition}
+}
+- problem
+still "One printer" {
+  + intro |Imagine sending three jobs to a printer.
+Only the job with the lock can print.| {shape: exposition}
+}
+- intro
+still "User" {
+  + user |User| {shape: user}
+}
+still "Report" {
+  + report |1. Report printing| {width: 114, transition: flip}
+  + report.lock = "Held"
+}
+still "Invoice" {
+  + bill |2. Invoice waiting| {width: 114, transition: flip}
+  + bill.lock = "Not held"
+}
+still "Tickets" {
+  + tickets |3. Tickets waiting| {width: 114, transition: flip}
+  + tickets.lock = "Not held"
+}
++ rule |When a job finishes, it wakes only
+the next job in line.| {shape: exposition}
+- rule
+~ report |1. Report printed|
+~ report.lock = "Released"
++ report -> bill
+report ~> bill |You’re next.|
+~ bill |2. Invoice’s turn|
+still "Notified does not mean holding the lock" {
+  attention bill.lock
+}
+attention clear
+
+step bug
++ user -> bill
+user ~> bill |Typo! Cancel the invoice.|
+~ bill |2. Invoice cancelled|
+- user -> bill
+- user
+- report -> bill
+- report
++ ask |The printer is free.
+Who wakes the tickets?| {shape: exposition}
+- ask
++ bug |Nobody. The invoice never took the lock.
+It can’t release it to wake the tickets.| {shape: exposition, style: danger}
+- bug
+
+step fix
++ fix |The fix: when a job is cancelled,
+asyncio checks the lock.| {shape: exposition}
+- fix
+still "Check" {
+  + free |Lock
+free?| {shape: diamond, width: 108}
+  + bill -> free
+}
+still "Already held" {
+  + busy |Wait for
+release| {width: 98, style: muted}
+  + free -> busy: No
+}
++ free -> tickets: Yes
+free ~> tickets |Print next.| {style: success}
+~ tickets.lock = "Held"
+~ tickets |3. Tickets printing|
+still "Tickets printing" {}

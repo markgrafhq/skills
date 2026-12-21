@@ -2510,124 +2510,6 @@ var $$delete = (dictOrd) => (k) => {
   return go;
 };
 
-// output-es/Control.Monad.Except.Trans/index.js
-var bindExceptT = (dictMonad) => ({
-  bind: (v) => (k) => dictMonad.Bind1().bind(v)((v2) => {
-    if (v2.tag === 0) {
-      return dictMonad.Applicative0().pure($Either(0, v2._1));
-    }
-    if (v2.tag === 1) {
-      return k(v2._1);
-    }
-    fail();
-  }),
-  Apply0: () => applyExceptT(dictMonad)
-});
-var applyExceptT = (dictMonad) => {
-  const $0 = dictMonad.Bind1().Apply0().Functor0();
-  const functorExceptT1 = {
-    map: (f) => $0.map((m) => {
-      if (m.tag === 0) {
-        return $Either(0, m._1);
-      }
-      if (m.tag === 1) {
-        return $Either(1, f(m._1));
-      }
-      fail();
-    })
-  };
-  return {
-    apply: (() => {
-      const $1 = bindExceptT(dictMonad);
-      return (f) => (a) => $1.bind(f)((f$p) => $1.bind(a)((a$p) => applicativeExceptT(dictMonad).pure(f$p(a$p))));
-    })(),
-    Functor0: () => functorExceptT1
-  };
-};
-var applicativeExceptT = (dictMonad) => ({ pure: (x) => dictMonad.Applicative0().pure($Either(1, x)), Apply0: () => applyExceptT(dictMonad) });
-var monadThrowExceptT = (dictMonad) => {
-  const monadExceptT1 = { Applicative0: () => applicativeExceptT(dictMonad), Bind1: () => bindExceptT(dictMonad) };
-  return { throwError: (x) => dictMonad.Applicative0().pure($Either(0, x)), Monad0: () => monadExceptT1 };
-};
-
-// output-es/Foreign/foreign.js
-function typeOf(value) {
-  return typeof value;
-}
-function tagOf(value) {
-  return Object.prototype.toString.call(value).slice(8, -1);
-}
-function isNull(value) {
-  return value === null;
-}
-var isArray = Array.isArray || function(value) {
-  return Object.prototype.toString.call(value) === "[object Array]";
-};
-
-// output-es/Foreign/index.js
-var $ForeignError = (tag, _1, _2) => ({ tag, _1, _2 });
-var ErrorAtIndex = (value0) => (value1) => $ForeignError(2, value0, value1);
-var ErrorAtProperty = (value0) => (value1) => $ForeignError(3, value0, value1);
-var showForeignError = {
-  show: (v) => {
-    if (v.tag === 0) {
-      return "(ForeignError " + showStringImpl(v._1) + ")";
-    }
-    if (v.tag === 2) {
-      return "(ErrorAtIndex " + showIntImpl(v._1) + " " + showForeignError.show(v._2) + ")";
-    }
-    if (v.tag === 3) {
-      return "(ErrorAtProperty " + showStringImpl(v._1) + " " + showForeignError.show(v._2) + ")";
-    }
-    if (v.tag === 1) {
-      return "(TypeMismatch " + showStringImpl(v._1) + " " + showStringImpl(v._2) + ")";
-    }
-    fail();
-  }
-};
-var readNull = (dictMonad) => {
-  const $0 = applicativeExceptT(dictMonad);
-  return (value) => {
-    if (isNull(value)) {
-      return $0.pure(Nothing);
-    }
-    return $0.pure($Maybe(1, value));
-  };
-};
-var readArray = (dictMonad) => (value) => {
-  if (isArray(value)) {
-    return applicativeExceptT(dictMonad).pure(value);
-  }
-  return monadThrowExceptT(dictMonad).throwError($NonEmpty($ForeignError(1, "array", tagOf(value)), Nil));
-};
-var unsafeReadTagged = (dictMonad) => (tag) => (value) => {
-  if (tagOf(value) === tag) {
-    return applicativeExceptT(dictMonad).pure(value);
-  }
-  return monadThrowExceptT(dictMonad).throwError($NonEmpty($ForeignError(1, tag, tagOf(value)), Nil));
-};
-var readBoolean = (dictMonad) => unsafeReadTagged(dictMonad)("Boolean");
-var readNumber = (dictMonad) => unsafeReadTagged(dictMonad)("Number");
-var readInt = (dictMonad) => (value) => {
-  const error = $Either(0, $NonEmpty($ForeignError(1, "Int", tagOf(value)), Nil));
-  return dictMonad.Bind1().Apply0().Functor0().map((v2) => {
-    if (v2.tag === 0) {
-      return error;
-    }
-    if (v2.tag === 1) {
-      const $0 = fromNumber(v2._1);
-      if ($0.tag === 0) {
-        return error;
-      }
-      if ($0.tag === 1) {
-        return $Either(1, $0._1);
-      }
-    }
-    fail();
-  })(unsafeReadTagged(dictMonad)("Number")(value));
-};
-var readString = (dictMonad) => unsafeReadTagged(dictMonad)("String");
-
 // output-es/Data.Bounded/foreign.js
 var topChar = String.fromCharCode(65535);
 var bottomChar = String.fromCharCode(0);
@@ -2751,6 +2633,124 @@ var takeFallback = (v) => (v1) => {
   return v1;
 };
 var take2 = /* @__PURE__ */ _take(takeFallback);
+
+// output-es/Control.Monad.Except.Trans/index.js
+var bindExceptT = (dictMonad) => ({
+  bind: (v) => (k) => dictMonad.Bind1().bind(v)((v2) => {
+    if (v2.tag === 0) {
+      return dictMonad.Applicative0().pure($Either(0, v2._1));
+    }
+    if (v2.tag === 1) {
+      return k(v2._1);
+    }
+    fail();
+  }),
+  Apply0: () => applyExceptT(dictMonad)
+});
+var applyExceptT = (dictMonad) => {
+  const $0 = dictMonad.Bind1().Apply0().Functor0();
+  const functorExceptT1 = {
+    map: (f) => $0.map((m) => {
+      if (m.tag === 0) {
+        return $Either(0, m._1);
+      }
+      if (m.tag === 1) {
+        return $Either(1, f(m._1));
+      }
+      fail();
+    })
+  };
+  return {
+    apply: (() => {
+      const $1 = bindExceptT(dictMonad);
+      return (f) => (a) => $1.bind(f)((f$p) => $1.bind(a)((a$p) => applicativeExceptT(dictMonad).pure(f$p(a$p))));
+    })(),
+    Functor0: () => functorExceptT1
+  };
+};
+var applicativeExceptT = (dictMonad) => ({ pure: (x) => dictMonad.Applicative0().pure($Either(1, x)), Apply0: () => applyExceptT(dictMonad) });
+var monadThrowExceptT = (dictMonad) => {
+  const monadExceptT1 = { Applicative0: () => applicativeExceptT(dictMonad), Bind1: () => bindExceptT(dictMonad) };
+  return { throwError: (x) => dictMonad.Applicative0().pure($Either(0, x)), Monad0: () => monadExceptT1 };
+};
+
+// output-es/Foreign/foreign.js
+function typeOf(value) {
+  return typeof value;
+}
+function tagOf(value) {
+  return Object.prototype.toString.call(value).slice(8, -1);
+}
+function isNull(value) {
+  return value === null;
+}
+var isArray = Array.isArray || function(value) {
+  return Object.prototype.toString.call(value) === "[object Array]";
+};
+
+// output-es/Foreign/index.js
+var $ForeignError = (tag, _1, _2) => ({ tag, _1, _2 });
+var ErrorAtIndex = (value0) => (value1) => $ForeignError(2, value0, value1);
+var ErrorAtProperty = (value0) => (value1) => $ForeignError(3, value0, value1);
+var showForeignError = {
+  show: (v) => {
+    if (v.tag === 0) {
+      return "(ForeignError " + showStringImpl(v._1) + ")";
+    }
+    if (v.tag === 2) {
+      return "(ErrorAtIndex " + showIntImpl(v._1) + " " + showForeignError.show(v._2) + ")";
+    }
+    if (v.tag === 3) {
+      return "(ErrorAtProperty " + showStringImpl(v._1) + " " + showForeignError.show(v._2) + ")";
+    }
+    if (v.tag === 1) {
+      return "(TypeMismatch " + showStringImpl(v._1) + " " + showStringImpl(v._2) + ")";
+    }
+    fail();
+  }
+};
+var readNull = (dictMonad) => {
+  const $0 = applicativeExceptT(dictMonad);
+  return (value) => {
+    if (isNull(value)) {
+      return $0.pure(Nothing);
+    }
+    return $0.pure($Maybe(1, value));
+  };
+};
+var readArray = (dictMonad) => (value) => {
+  if (isArray(value)) {
+    return applicativeExceptT(dictMonad).pure(value);
+  }
+  return monadThrowExceptT(dictMonad).throwError($NonEmpty($ForeignError(1, "array", tagOf(value)), Nil));
+};
+var unsafeReadTagged = (dictMonad) => (tag) => (value) => {
+  if (tagOf(value) === tag) {
+    return applicativeExceptT(dictMonad).pure(value);
+  }
+  return monadThrowExceptT(dictMonad).throwError($NonEmpty($ForeignError(1, tag, tagOf(value)), Nil));
+};
+var readBoolean = (dictMonad) => unsafeReadTagged(dictMonad)("Boolean");
+var readNumber = (dictMonad) => unsafeReadTagged(dictMonad)("Number");
+var readInt = (dictMonad) => (value) => {
+  const error = $Either(0, $NonEmpty($ForeignError(1, "Int", tagOf(value)), Nil));
+  return dictMonad.Bind1().Apply0().Functor0().map((v2) => {
+    if (v2.tag === 0) {
+      return error;
+    }
+    if (v2.tag === 1) {
+      const $0 = fromNumber(v2._1);
+      if ($0.tag === 0) {
+        return error;
+      }
+      if ($0.tag === 1) {
+        return $Either(1, $0._1);
+      }
+    }
+    fail();
+  })(unsafeReadTagged(dictMonad)("Number")(value));
+};
+var readString = (dictMonad) => unsafeReadTagged(dictMonad)("String");
 // output-es/Data.FoldableWithIndex/index.js
 var traverseWithIndex_ = (dictApplicative) => {
   const $0 = dictApplicative.Apply0();
@@ -2782,24 +2782,6 @@ var foldableWithIndexArray = {
     return (f) => foldableWithIndexArray.foldrWithIndex((i) => (x) => (acc) => dictMonoid.Semigroup0().append(f(i)(x))(acc))(mempty);
   },
   Foldable0: () => foldableArray
-};
-// output-es/Effect.Uncurried/foreign.js
-var runEffectFn1 = function runEffectFn1(fn) {
-  return function(a) {
-    return function() {
-      return fn(a);
-    };
-  };
-};
-// output-es/Foreign.Index/foreign.js
-function unsafeReadPropImpl(f, s, key, value) {
-  return value == null ? f : s(value[key]);
-}
-
-// output-es/Foreign.Index/index.js
-var unsafeReadProp = (dictMonad) => {
-  const pure = applicativeExceptT(dictMonad).pure;
-  return (k) => (value) => unsafeReadPropImpl(monadThrowExceptT(dictMonad).throwError($NonEmpty($ForeignError(1, "object", typeOf(value)), Nil)), pure, k, value);
 };
 
 // output-es/Foreign.Object/foreign.js
@@ -2833,6 +2815,24 @@ var fromFoldable = (dictFoldable) => {
     return s;
   };
 };
+// output-es/Effect.Uncurried/foreign.js
+var runEffectFn1 = function runEffectFn1(fn) {
+  return function(a) {
+    return function() {
+      return fn(a);
+    };
+  };
+};
+// output-es/Foreign.Index/foreign.js
+function unsafeReadPropImpl(f, s, key, value) {
+  return value == null ? f : s(value[key]);
+}
+
+// output-es/Foreign.Index/index.js
+var unsafeReadProp = (dictMonad) => {
+  const pure = applicativeExceptT(dictMonad).pure;
+  return (k) => (value) => unsafeReadPropImpl(monadThrowExceptT(dictMonad).throwError($NonEmpty($ForeignError(1, "object", typeOf(value)), Nil)), pure, k, value);
+};
 // output-es/Record.Builder/foreign.js
 function unsafeInsert(l) {
   return function(a) {
@@ -2862,7 +2862,7 @@ function replacer(key, value) {
 var _unsafeStringify = (data) => JSON.stringify(data, replacer);
 
 // output-es/Yoga.JSON/index.js
-var identity5 = (x) => x;
+var identity6 = (x) => x;
 var bindExceptT2 = /* @__PURE__ */ bindExceptT(monadIdentity);
 var applicativeExceptT2 = /* @__PURE__ */ applicativeExceptT(monadIdentity);
 var readNull2 = /* @__PURE__ */ readNull(monadIdentity);
@@ -2871,12 +2871,12 @@ var writeForeignString = { writeImpl: unsafeCoerce };
 var writeForeignNumber = { writeImpl: unsafeCoerce };
 var writeForeignInt = { writeImpl: unsafeCoerce };
 var writeForeignForeign = { writeImpl: (x) => x };
-var writeForeignFieldsNilRowR = { writeImplFields: (v) => (v1) => identity5 };
+var writeForeignFieldsNilRowR = { writeImplFields: (v) => (v1) => identity6 };
 var writeForeignBoolean = { writeImpl: unsafeCoerce };
 var readForeignString = { readImpl: /* @__PURE__ */ readString(monadIdentity) };
 var readForeignNumber = { readImpl: /* @__PURE__ */ readNumber(monadIdentity) };
 var readForeignInt = { readImpl: /* @__PURE__ */ readInt(monadIdentity) };
-var readForeignFieldsNilRowRo = { getFields: (v) => (v1) => applicativeExceptT2.pure(identity5) };
+var readForeignFieldsNilRowRo = { getFields: (v) => (v1) => applicativeExceptT2.pure(identity6) };
 var readForeignBoolean = { readImpl: /* @__PURE__ */ readBoolean(monadIdentity) };
 var writeJSON = (dictWriteForeign) => (x) => _unsafeStringify(dictWriteForeign.writeImpl(x));
 var writeForeignFieldsCons = (dictIsSymbol) => (dictWriteForeign) => (dictWriteForeignFields) => () => () => () => ({
@@ -3034,10 +3034,6 @@ var readForeignFieldsCons = (dictIsSymbol) => (dictReadForeign) => {
 // output-es/Yoga.JSON.Generics.TaggedSumRep/index.js
 var defaultOptions = { typeTag: "type", valueTag: "value", toConstructorName: (x) => x };
 
-// output-es/Markgraf.Animation.Variables/index.js
-var variableEditOptions = { ...defaultOptions, toConstructorName: /* @__PURE__ */ drop(4) };
-var dictionaryValueOptions = { ...defaultOptions, toConstructorName: /* @__PURE__ */ drop(4) };
-
 // output-es/Markgraf.Animation.Style/index.js
 var $Role = (tag) => tag;
 var Accent = /* @__PURE__ */ $Role(0);
@@ -3060,6 +3056,9 @@ var roleOptions = [
   { name: "muted", role: Muted, detail: "Background detail" }
 ];
 var colorRoleOptions = [...roleOptions, { name: "fine", role: Fine, detail: "Fine print (`-# ` lines) inside boxes" }];
+// output-es/Markgraf.Animation.Variables/index.js
+var variableEditOptions = { ...defaultOptions, toConstructorName: /* @__PURE__ */ drop(4) };
+var dictionaryValueOptions = { ...defaultOptions, toConstructorName: /* @__PURE__ */ drop(4) };
 // output-es/Promise.Internal/foreign.js
 var newImpl2 = function(k) {
   return new Promise(k);

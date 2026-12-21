@@ -1,0 +1,139 @@
+# https://github.com/python/cpython/pull/31270
+min-font-size 6
+step setup
+still "Before the trip" {
+  + start |Before a train trip, a passenger taps
+Download on the Trip folder to use it offline.
+The Files app starts one download per file.| {shape: exposition, image: "./trip-folder.svg"}
+}
+- start
+still "The folder" {
+  + folder: Trip folder · Cloud storage {
+    + ticketPdf |`{{name: —}}`| {shape: file, height: 86}
+    + mapPdf |`{{name: —}}`| {shape: file, height: 86}
+  }
+  ~ ticketPdf.name = "Ticket.pdf"
+  ~ mapPdf.name = "Map.pdf"
+}
+still "Download controls" {
+  + app: Files app
+  + app.folder = "Trip folder"
+  + app.button = "Download"
+  + app.error = ""
+}
+~ app.button = "Saving…"
+still "First download" {
+  + ticket: Download 1
+  + ticket.file = ""
+  + ticket.state = "Idle"
+  + ticketPdf -- ticket
+  + ticket -- app
+}
+ticket <~ app |Start Ticket.pdf| {style: info}
+ticketPdf <~ ticket |Get Ticket.pdf|
+copy ticketPdf slot name -> ticket.file
+~ ticket.state = "10%"
+still "Second download" {
+  + map: Download 2
+  + map.file = ""
+  + map.state = "Idle"
+  + mapPdf -- map
+  + app -> map
+}
+app ~> map |Start Map.pdf| {style: info}
+mapPdf <~ map |Get Map.pdf|
+copy mapPdf slot name -> map.file
+~ map.state = "20%"
+step timeout
+~ ticket.state = "Timeout"
+copy ticket.state -> app.error: Ticket too slow.
+~ app.button = "Retry both"
+~ map.state = "40%"
+step retry
+still "Retry while the map is downloading" {}
+~ app.button = "Retry tapped"
+~ app.error = ""
+~ app.button = "Saving…"
+ticket <~ app |Retry Ticket.pdf| {style: info}
+ticketPdf <~ ticket |Get Ticket.pdf|
+~ ticket.state = "10%"
+still "Another download" {
+  + other: Download 3
+  + other.file = ""
+  + other.state = "Idle"
+  + mapPdf -- other
+  + other -- app
+}
+other <~ app |Retry Map.pdf| {style: info}
+mapPdf <~ other |Get Map.pdf|
+copy mapPdf slot name -> other.file
+~ other.state = "10%"
+~ map.state = "60%"
+attention map.file
+still "The first map" {}
+attention other.file
+still "The same map" {}
+attention clear
+step pr
++ ask |Two downloads of the same map.
+This app uses Python’s asyncio.gather(),
+which reports the first error right away.| {shape: exposition}
+- ask
++ repo |Pull request **#31270** added TaskGroup
+to **python/cpython**, the code that runs
+Python programs.| {shape: exposition, image: "./cpython-pr.png"}
+~ repo |When should **Retry both** appear? Let’s
+replay the same timeout with the two
+downloads in a TaskGroup.|
+- repo
+step group
+still "Before Retry" {
+  ~ other.file = ""
+  ~ other.state = "Idle"
+}
+~ map.state = "20%"
+still "TaskGroup" {
+  + group: TaskGroup
+  + group.left = 2
+  + group.error = ""
+  + ticket -> group
+  + group -> app: 0 left
+  + group -> map: 1 left
+}
+~ ticket.state = "Timeout"
+copy ticket.state -> group.error: Ticket failed.
+~ group.left = 1
+~ map.state = "40%"
+attention group.left
+still "One left" {}
+attention clear
+group ~> map |Cancel the map.| {style: warning}
+step exit
+~ map.state = "Stopped"
+group <~ map |Map stopped.| {style: success}
+~ group.left = 0
+still "Both stopped" {}
+copy group.error -> app.error: Report failure.
+~ app.button = "Retry both"
+still "Retry available" {}
+~ app.button = "Retry tapped"
+~ app.error = ""
+~ app.button = "Saving…"
+ticket <~ app |Retry Ticket.pdf| {style: info}
+ticketPdf <~ ticket |Get Ticket.pdf|
+~ ticket.state = "10%"
+other <~ app |Retry Map.pdf| {style: info}
+mapPdf <~ other |Get Map.pdf|
+copy mapPdf slot name -> other.file
+~ other.state = "10%"
+~ ticket.state = "Saved"
+~ other.state = "Saved"
+~ app.button = "Open"
+still "Ready offline" {}
++ end |Both files are ready for the train.
+With TaskGroup, **Retry both** waited for
+the first map download to stop.| {shape: exposition, image: "./trip-folder.svg"}
+- end
+attention app.button
+still "Open the folder" {}
+attention clear

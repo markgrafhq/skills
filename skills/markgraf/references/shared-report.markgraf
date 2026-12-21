@@ -1,0 +1,56 @@
+# https://github.com/sindresorhus/p-memoize/pull/48
+# One server, same key, empty result cache. Both requests arrive before
+# a PDF exists. A document represents one build; arrows are subscriptions.
+min-font-size 8
+step before_start
+still "Ada" {
+  + ada |Ada| {shape: user, transition: flip, style: info}
+}
+still "Ben" {
+  + ben |Ben| {shape: user, transition: flip, style: warning}
+}
+~ ada |Ada
+Needs March’s report|
+~ ben |Ben
+Needs the same report|
++ one |March PDF| {shape: document, transition: flip, width: 176}
++ ada -> one
+~ one |March PDF
+**First build**|
+step before_request
++ two |March PDF
+**Second build**| {shape: document, transition: flip, width: 176}
++ ben -> two
+step before_work
+ben ~> two |Ben starts a duplicate build.| {style: warning}
+step before_return
+par {
+  ada <~ one |Two builds for the same PDF.| {style: info}
+  ben <~ two {style: warning}
+}
+step before_result
+still "Two copies of the same work" {}
+
+step reset
+~ two |After the fix
+No PDF saved|
+step after_start
+~ one |After the fix
+No PDF saved|
+step after_request
+ada ~> one |Look for a build in progress.| {style: info}
+~ one |March PDF
+**In progress**|
+step after_work
+~ ben -> two => ben -> one
+- two
+ben ~> one |Ben joins Ada’s build.| {style: warning}
+~ one |March PDF
+**Built once**|
+step after_return
+par {
+  ada <~ one |One build serves both readers.| {style: info}
+  ben <~ one {style: warning}
+}
+step after_result
+still "Both readers get the same PDF" {}
