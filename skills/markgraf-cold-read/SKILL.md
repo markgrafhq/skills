@@ -9,7 +9,7 @@ Review, don't rewrite, unless asked. Find **the first phrase or visual that requ
 
 ## Keep the future hidden
 
-1. Name the audience and the ordinary knowledge you can assume. Default to a newcomer to this topic, not a newcomer to life. Do not assume knowledge of this example, repository, prior conversation or a fictional previous class.
+1. Name the audience and the ordinary knowledge you can assume. A `# For …` line at the top of the source says who it is. Without one, default to a newcomer to this topic, not a newcomer to life. Do not assume knowledge of this example, repository, prior conversation or a fictional previous class.
 2. Start with the film alone. Exclude page copy, filenames, source comments, captions outside the player, later frames and the author's intent. Keep the actual visible picture: an object can be introduced visually. For a screenshot or excerpt, limit the verdict to the supplied evidence; earlier context may exist.
 3. For an independent check, use a fresh reader with no inherited conversation or access to the full artifact. Give it **only** the audience, the prompt below and the material revealed so far. Never send this entire skill, examples, suspected problem or expected answer to that reader. If you've already seen the answer and lack a fresh reader, label your pass **author audit**, not blind feedback.
 4. Reveal one meaningful phrase, arrival or gesture at a time in playback order. Lock each answer before showing the next. If a reader has already seen the whole film, use a new reader. With only a script, label it a script review; don't infer actual legibility, timing or visibility.

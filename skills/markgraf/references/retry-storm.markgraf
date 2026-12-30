@@ -1,0 +1,52 @@
+# Each round 3 new requests arrive, and the shop can answer 3.
+# Down: 3 arrive, then 3 + 3, then 3 + 6. Repaired: 9 arrive, 3 are answered,
+# 6 ask again, so 9 arrive once more. Without the second arrow, 3 arrive.
+par {
+  + people "Customers" {shape: user, count: 3}
+  + shop "Shop"
+  + shop.requests = bars { "arriving": 0, "answered": 0 }
+  + people -> shop
+}
+people ~> shop |3 people buy something.|
+par {
+  ~ shop.requests key "arriving" = 3
+  ~ shop.requests key "answered" = 3
+}
+par {
+  ~ shop |[@danger:Shop is down]|
+  ~ shop.requests key "answered" = 0
+}
+par {
+  + again "No answer yet" {shape: user, count: 3}
+  + shop -> again
+  + again -> shop
+}
+shop ~> again |Their apps ask again.| {style: danger}
+par {
+  people ~> shop |3 new people, and 3 ask again.|
+  again ~> shop
+}
+~ shop.requests key "arriving" = 6
+shop ~> again
+par {
+  people ~> shop |3 new people, and 6 ask again.|
+  again ~> shop
+}
+par {
+  ~ shop |Shop works again|
+  ~ shop.requests key "arriving" = 9
+  ~ shop.requests key "answered" = 3
+}
+par {
+  people <~ shop
+  shop ~> again |6 of 9 go without.|
+}
+par {
+  people ~> shop |3 new people, and 6 ask again.|
+  again ~> shop
+}
+still "Repaired, and still stuck" {}
+- again -> shop
+people ~> shop |Now the apps stop asking again.|
+~ shop.requests key "arriving" = 3
+people <~ shop |Everyone gets an answer.|

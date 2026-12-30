@@ -1,0 +1,92 @@
+# For developers who know DNS, but not how Amazon runs it.
+still "October 20, 2025" {
+  + apps "Apps" {count: 5}
+  + dns "DNS"
+  + dns.address = "none"
+  + apps -> dns
+}
+apps ~> dns |October 20, 2025. Apps around the world fail.
+They ask DNS where their database is.|
+apps <~ dns |The database runs, but the answer is empty.
+Who deleted its address?|
+into dns
+apps <~ dns |The programs couldn't fix this alone.
+People put the address back after 2½ hours.|
+par {
+  ~ dns.address = "restored"
+  + db "DynamoDB" {shape: database, count: 3}
+  + apps -> db
+}
+apps ~> db |Now apps find their database again.|
+
+inside dns {
+  still "Who writes the address" {
+    + planner "Planner"
+    + planner.latest = "plan 2"
+    + a "Enactor A"
+    + a.job = "none"
+    + planner -> a
+  }
+  planner ~> a |Shortly before: plan 2 has a new address.
+An Enactor is to write it into DNS.
+But this one is slow.|
+  still "Enactor A has plan 2" {
+    ~ a.job = "write plan 2"
+    + record "DNS record"
+    + record.address = "plan 1"
+    + a -> record
+  }
+  still "Plan 9 is ready" {
+    ~ planner.latest = "plan 9"
+    + b "Enactor B"
+    + b.job = "none"
+    + planner -> b
+    + b -> record
+  }
+  planner ~> b |Seven plans later, a second one gets plan 9.|
+  ~ b.job = "write plan 9"
+  b ~> record |B is quick, and DNS gets plan 9.|
+  ~ record.address = "plan 9"
+  ~ b.job = "delete old"
+  a ~> record |B starts to clean up the older plans.
+Only now does A write its plan 2.|
+  ~ record.address = "plan 2"
+  b ~> record |So B deletes plan 2, the one now in use.| {style: danger}
+  ~ record.address = "none"
+  into a
+
+  inside a {
+    still "What Enactor A does with a plan" {
+      + plan "Plan 2" {shape: document}
+      + newer "Newer?" {shape: diamond}
+      + plan -> newer
+    }
+    plan ~> newer |But why did A write an old plan?
+Earlier, it did ask: is 2 newer than 1?|
+    par {
+      + line "Waiting"
+      + newer -> line: yes
+    }
+    newer ~> line |Yes. But then A is held up for a long time.|
+    par {
+      + record "DNS record"
+      + record.address = "plan 9"
+      + line -> record
+    }
+    line ~> record |Meanwhile, DNS has moved to plan 9.
+A doesn't ask again.|
+    ~ record.address = "plan 2"
+    still "Ask again, right before writing" {
+      ~ record.address = "plan 9"
+      + again "Still newer?" {shape: diamond}
+      - line -> record
+      + line -> again
+      + again -> record: yes
+      + bin "Trash" {shape: bucket}
+      + newer -> bin: no
+      + again -> bin: no
+    }
+    line ~> again |A should ask again at the moment it writes.|
+    again ~> bin |2 is older than 9. It stays out.|
+  }
+}

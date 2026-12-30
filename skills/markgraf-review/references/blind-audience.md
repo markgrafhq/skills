@@ -15,6 +15,24 @@ Finish all the introductions before showing the setup. Then ask “How do
 these things relate? What tells you that?” Don't let later labels or a
 correct final reconstruction excuse a confusing opening.
 
+## Quick check between two versions
+
+Use this while still changing a film. It finds what the film relies on without having explained it, and shows whether a change helped. It doesn't replace the cuts below.
+
+1. Render `--sheet` and look at it yourself first. Cut it into pages of two rows, so a reader can't look ahead.
+2. Give the pages to **three fresh readers**, each in a process of its own that has seen neither this conversation nor the source, title, or another version. Agents that inherit your conversation have read what you hope to hear.
+3. Ask each of them, with the viewer from the film's first line:
+
+   > You are one of these people: *developers who know DNS, but not how Amazon runs it*. Watch once, in order, without going back. You may know the topic. Put that aside: for each word, name, box or arrow ask only whether the film had said or shown what it is, or whether every such person knows it, before the film relied on it.
+   >
+   > GAPS: each thing the film relied on before explaining it, as “second: thing”
+   > LOST AT: the second you lost the thread, or “never”
+   > RETELL: what happened and why, in two short sentences, using only what the film told you
+
+4. Change only what at least two of them name. Then ask three new readers about the new version and compare the gaps. Stop when they no longer agree on anything.
+
+Compare versions; don't grade a film with it. The same readers can't tell a film people like from one they don't, and they never notice that it is slow or dull.
+
 ## Optional PR round trip: can another agent rebuild the change?
 
 This measures information transferred to a programmer, not whether a

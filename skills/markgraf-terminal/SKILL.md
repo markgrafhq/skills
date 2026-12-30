@@ -25,7 +25,7 @@ Validate the actual file before presenting a newly created or changed diagram:
 markgraf "animation.markgraf" --check
 ```
 
-- `--check` prints OK or the problem and exits with status 1 on a problem. Add `--color` for colored diagnostics in an interactive terminal.
+- `--check` prints OK or the problem and exits with status 1 on a problem. For a film it also prints how long it runs, how long its words take to read, and any steps of 5 seconds or more. Add `--color` for colored diagnostics in an interactive terminal.
 - Fix every reported problem and check again before exporting or opening the film.
 - Prefer file input. For deliberate stdin input, the CLI also accepts `markgraf - --check < "animation.markgraf"`.
 
@@ -35,11 +35,13 @@ markgraf "animation.markgraf" --check
 markgraf "animation.markgraf" --still '' -o "still.svg"
 markgraf "animation.markgraf" --frame 0 -o "frame.png"
 markgraf "animation.markgraf" --frame 4.5 -o "frame.svg"
+markgraf "animation.markgraf" --sheet "sheet.png"
 markgraf "sequence.markgraf" --sequence "sequence.png"
 markgraf "animation.markgraf" -o "animation.mp4"
 ```
 
 - `--still NAME` renders one named `still` or `title`; `''` selects the first one. `--frame SECONDS` renders the film at that time.
+- `--sheet PATH` puts the whole film on one PNG page: a small picture of every step, with its second and source line. Use it to look a film over without playing it.
 - The output extension selects the format: `.png`, `.svg`, or `.mp4` (H.264).
 - PNG/SVG exports are transparent outside the diagram unless `--background` is requested; MP4 is opaque.
 - Use `--theme NAME` (`light`, `dark`, `blueprint` or `whiteboard`) when the desired look is known. Do not infer a palette from the OS theme.

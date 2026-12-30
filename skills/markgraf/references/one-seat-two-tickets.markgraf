@@ -1,0 +1,79 @@
+# For junior developers who can write "check, then save", but have never met a race condition.
+still "Two people, one seat" {
+  + ada "Ada" {shape: user}
+  + ben "Ben" {shape: user}
+  + shop "Shop" {
+    + free "Seat free?" {shape: diamond}
+  }
+  + ada -> free
+  + ben -> free
+}
+par {
+  ada ~> free |Ada and Ben both bought seat 14 online.
+Doesn't the shop check?|
+  ben ~> free
+}
+ben ~> free |It does. Say Ben clicks Buy after Ada.
+Then her ticket is already saved.|
+still "Ben comes second" {
+  + database "Database" {shape: database} {
+    + seat "Seat 14"
+  }
+  + seat.tickets = "Ada"
+  + seat -> free
+}
+seat ~> free |So the seat isn't free.|
+par {
+  + page "Sold-out page" {shape: document}
+  + free -> page: no
+}
+free ~> page |Ben gets no ticket.|
+~ seat.tickets = "none"
+par {
+  ada ~> free
+  ben ~> free |Now both click at once, for a free seat.
+The shop handles both orders together.|
+}
+still "Two orders at once" {
+  + orders "Orders" {in: shop}
+  + free -> orders: yes
+}
+seat ~> free |No ticket is saved yet.|
+free ~> orders |So both orders hear: it is free.| {count: 2}
+par {
+  ~ orders |Orders
+both: free|
+  + orders -> seat: save
+}
+orders ~> seat |Ada's order is saved first.|
+~ seat.tickets = "Ada"
+orders ~> seat |Ben's order still says free. That's outdated,
+but nobody asks again: a race condition.| {style: danger}
+~ seat.tickets = "Ada, Ben"
+still "The question moves next to the seat" {
+  - ada -> free
+  - ben -> free
+  - free -> page
+  - free -> orders
+  - orders -> seat
+  - seat -> free
+  - free
+  ~ orders |Orders|
+  + again "Seat free?" {shape: diamond, in: database}
+  + ada -> orders
+  + ben -> orders
+  + orders -> again
+  + again -> seat: yes
+  + again -> page: no
+}
+~ seat.tickets = "none"
+par {
+  ada ~> orders |Now the database does the checking.
+Again, both click at the same moment.|
+  ben ~> orders
+}
+orders ~> again |The database checks and saves in one go.
+Only then does it take the next order.| {count: 2}
+again ~> seat |The seat is free, so Ada gets it.|
+~ seat.tickets = "Ada"
+again ~> page |For Ben, the seat is taken.|

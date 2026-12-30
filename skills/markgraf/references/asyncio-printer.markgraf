@@ -1,5 +1,4 @@
 # https://github.com/python/cpython/pull/1031
-min-font-size 5
 step setup
 still "The asyncio bug" {
   + problem |Python’s asyncio library uses locks to

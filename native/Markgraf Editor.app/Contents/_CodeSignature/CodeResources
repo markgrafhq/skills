@@ -12,6 +12,10 @@
 		<data>
 		wXL8nR5aCTolz4DDn1w3dbhQGNo=
 		</data>
+		<key>Resources/licenses/fonts/Desinex-LICENSE.txt</key>
+		<data>
+		QywSLO+MaLtAEkD8/+h+S0UN8Ys=
+		</data>
 		<key>Resources/licenses/fonts/Ilisarniq-Italic-LICENSE.txt</key>
 		<data>
 		i3Jb9j4EjBz6sA8WaElKk1+zvH4=
@@ -20,13 +24,13 @@
 		<data>
 		grY5CL+kHfv54d1mKaAzeUY3rX4=
 		</data>
+		<key>Resources/licenses/fonts/Pure-LICENSE.txt</key>
+		<data>
+		ndSeY3o6Q2w0QowHKryk0SR22Cs=
+		</data>
 		<key>Resources/licenses/fonts/ShantellSans-LICENSE.txt</key>
 		<data>
 		9NVb13UYtlM4slgSUpBuSYRQCCE=
-		</data>
-		<key>Resources/licenses/fonts/VictorMono-LICENSE.txt</key>
-		<data>
-		S5gvoMydjkBjlRVcvWLEZ4ANUzM=
 		</data>
 		<key>Resources/licenses/native-encoding/LICENSES/FFmpeg-GPL-2.0.txt</key>
 		<data>
@@ -102,10 +106,10 @@
 		<dict>
 			<key>cdhash</key>
 			<data>
-			P2dK8a0mCxKoBdyWVBKvL9OnDAE=
+			7hubxugLDzX0uQ0vMZXvxWCq+AM=
 			</data>
 			<key>requirement</key>
-			<string>cdhash H"3f674af1ad260b12a805dc965412af2fd3a70c01"</string>
+			<string>cdhash H"ee1b9bc6e80b0f35f4b90d2f3195efc560aaf803"</string>
 		</dict>
 		<key>Resources/icon.icns</key>
 		<dict>
@@ -119,6 +123,13 @@
 			<key>hash2</key>
 			<data>
 			lSoWMF9QP6COe0mK+a7zFAvVCkt8zNtYB9MrN2NEnLk=
+			</data>
+		</dict>
+		<key>Resources/licenses/fonts/Desinex-LICENSE.txt</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			KLLcE8Ok6juiI2N8UyYsHEk8i0mBeJhAoZqG3B0JkNU=
 			</data>
 		</dict>
 		<key>Resources/licenses/fonts/Ilisarniq-Italic-LICENSE.txt</key>
@@ -135,18 +146,18 @@
 			d4m/rEQU9oxs2j/X+b5jgqd8rcHKKEc0dh+0cj3Tybk=
 			</data>
 		</dict>
+		<key>Resources/licenses/fonts/Pure-LICENSE.txt</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			F7V2e1OtXPE4xti2XdTjh1lHk770XjqZiNfwte85JdQ=
+			</data>
+		</dict>
 		<key>Resources/licenses/fonts/ShantellSans-LICENSE.txt</key>
 		<dict>
 			<key>hash2</key>
 			<data>
 			6/zn0QTVl8OFtx6fv48OIDTnMyD4VwhhBdwmW4LAXKo=
-			</data>
-		</dict>
-		<key>Resources/licenses/fonts/VictorMono-LICENSE.txt</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			IF7XXJyF2KbaZwHLloTY9L8hIfYz8u0357C94Mhd4LI=
 			</data>
 		</dict>
 		<key>Resources/licenses/native-encoding/LICENSES/FFmpeg-GPL-2.0.txt</key>

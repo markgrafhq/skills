@@ -1,0 +1,58 @@
+# For new developers who know what a database query is, but have never seen a cache entry expire under load.
+still "8:59 in the morning" {
+  + visitors "Visitors" {shape: user, count: 5}
+  + shop "Shop" {
+    + good "List in cache?" {shape: diamond}
+  }
+  + visitors -> good
+}
+visitors ~> good |It is 8:59. In a minute, this shop is down.
+200 people a second want its bestsellers.| {count: 200}
+still "The finished list" {
+  + cache "Cache"
+  + cache.bestsellers = "until 9:00"
+  + good -> cache: yes
+}
+good ~> cache |The finished list is in the cache.
+It may be used until 9:00.|
+~ cache.bestsellers = "expired"
+good <~ cache |It is 9:00. The first visitor finds no list.
+So the database has to count all sales again.|
+still "The list comes from the database" {
+  + db "Database" {shape: database}
+  + db.queries = bars { "asked": 0 }
+  + good -> db: no
+  + cache -- db
+}
+good ~> db |One query starts. It takes 2 seconds.|
+~ db.queries key "asked" = 1
+visitors ~> good |By then, 400 people have come.| {count: 400}
+good ~> db |All 400 start the same query.| {count: 400}
+par {
+  ~ db.queries key "asked" = 400
+  ~ db.queries key "limit" = 100
+}
+good ~> db |The database can run only 100 at once.
+So all of them get stuck, even the first.| {style: danger}
+~ db |[@danger:Database down]|
+still "The same morning again" {
+  ~ db |Database|
+  ~ db.queries key "asked" = 0
+}
+visitors ~> good |It is 9:00 again, and 400 people come.
+But now only one of them may ask.| {count: 400}
+still "Whoever has the lock may ask" {
+  + lock "Lock free?" {shape: diamond, in: shop}
+  - good -> db
+  + good -> lock: no
+  + lock -> db: yes
+  + lock -> good: no, wait
+}
+good ~> lock |The first one takes the lock.|
+lock ~> db |So a single query starts.|
+~ db.queries key "asked" = 1
+good ~> lock |The other 399 find it taken.| {count: 399}
+lock ~> good |They wait and look again.| {count: 399}
+db ~> cache |After 2 seconds the list is back.|
+~ cache.bestsellers = "until 15:00"
+good ~> cache |All 400 get it, from one query.| {count: 400}

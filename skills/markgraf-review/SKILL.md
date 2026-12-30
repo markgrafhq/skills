@@ -47,14 +47,15 @@ before/after comparison, did the same input reach both versions?
 
 ## First pass: put the viewer in the room
 
-1. Name the audience and one thing they already know. Infer these from the
-   request when possible. State the question the viewer wants answered, not
+1. Name the audience and one thing they already know. The film's first line
+   may say it (`# For …`); otherwise infer both from the request. State the question the viewer wants answered, not
    the conclusion. For a PR, that might be “Which existing call changes?”
 2. After the film-only check, inspect the surrounding page for distractions. Do
    not count comments, scene names, the diff or the author's rationale as
    visible evidence. Run `markgraf film.markgraf --check`, then inspect the
    live player or `markgraf film.markgraf --play` at the intended size and
-   speed. If only source is available, mark it a source review; don't claim
+   speed. If you can't play it, read `markgraf film.markgraf --sheet
+   sheet.png` step by step. If only source is available, mark it a source review; don't claim
    anything about actual timing, legibility or audience performance.
 3. Stop just **before** the decisive result. Record the prediction and the
    visible fact that supports it. If two outcomes still fit, name both and

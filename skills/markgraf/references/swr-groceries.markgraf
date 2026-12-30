@@ -2,7 +2,6 @@
 # Two overlapping edits to one key; both reject. List and undo display
 # complete snapshots corresponding to 0, 1 and 2 in the regression test.
 # The older failure is superseded. Stop at rollback, before any refetch.
-min-font-size 9
 step before_start
 still "Start an empty shopping list" {
   + shop |# Shopping list| {transition: flip, width: 258, fill: 125deg #122B36 -> #132033, line: #75E5CF, text: #F1FFFC}

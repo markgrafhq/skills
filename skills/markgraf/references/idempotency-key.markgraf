@@ -29,7 +29,7 @@ scene "Without an ID, a retry looks new" {
 
   orders <~ bank |The bank says yes.|
 
-  + nowhere "Nowhere" {shape: cloud}
+  + nowhere "Tunnel"
   + nowhere -- orders
 
   nowhere <~ orders |Orders sends the receipt to you.

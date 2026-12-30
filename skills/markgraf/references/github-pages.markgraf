@@ -1,7 +1,6 @@
 # https://github.com/cli/cli/pull/8620
 # pkg/cmd/api/pagination_test.go: TestJsonArrayWriter, multiple arrays.
 # REST arrays piped to a script, no color, headers, filter or template.
-min-font-size 9
 still "A script fetches IDs from GitHub" {
   + api "GitHub REST API" {style: info}
   + api.page1 = "[1,2]"

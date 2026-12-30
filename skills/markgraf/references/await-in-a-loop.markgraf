@@ -1,0 +1,76 @@
+# For web developers who write `await` every day, but never thought about when a request starts.
+still "A page loads three things" {
+  + loop "For each url" {
+    + send |`await fetch(url)`|
+  }
+  + servers "Servers"
+  + servers.requests = { "Mail": {asked: "–", back: "–"}, "News": {asked: "–", back: "–"}, "Weather": {asked: "–", back: "–"} }
+  + send -> servers
+}
+send ~> servers |A page loads mail, news and weather.
+Each takes a second. The page takes three.
+It could take one.|
+~ servers.requests key "Mail" field asked = "0 s"
+still "Then it waits" {
+  ~ send |`fetch(url)`|
+  + wait |`await`
+Answer back?| {shape: diamond, in: loop}
+  + send -> wait
+  + wait -> wait: no
+  + wait -> send: yes, next
+}
+send ~> wait |Then `await` asks: is the answer back?|
+wait ~> wait |It isn't, so the loop stands still.
+News hasn't even been asked.| {style: danger}
+send <~ servers |Mail answers after one second.|
+~ servers.requests key "Mail" field back = "1 s"
+wait ~> send |Only now does the loop go on.|
+send ~> servers |So News is asked a second late.|
+~ servers.requests key "News" field asked = "1 s"
+wait ~> wait |The loop waits again, then once more.| {style: danger}
+par {
+  ~ servers.requests key "News" field back = "2 s"
+  ~ servers.requests key "Weather" field asked = "2 s"
+  ~ servers.requests key "Weather" field back = "3 s"
+}
+still "The page is ready" {
+  + page "Page ready"
+  + page.slow = "…"
+  + wait -> page: yes, last
+}
+wait ~> page |Waiting one by one took three seconds.
+So `await` has to leave the loop.|
+~ page.slow = "3 s"
+still "The loop without await" {
+  - send -> wait
+  - wait -> wait
+  - wait -> send
+  - wait -> page
+  - wait
+  ~ servers.requests key "Mail" = {asked: "–", back: "–"}
+  ~ servers.requests key "News" = {asked: "–", back: "–"}
+  ~ servers.requests key "Weather" = {asked: "–", back: "–"}
+}
+send ~> servers |`fetch` alone already sends a request.
+So now all three leave at once.| {count: 3}
+par {
+  ~ servers.requests key "Mail" field asked = "0 s"
+  ~ servers.requests key "News" field asked = "0 s"
+  ~ servers.requests key "Weather" field asked = "0 s"
+}
+still "The await comes after the loop" {
+  + all |`await Promise.all`|
+  + send -> all: after the loop
+  + all -> page: all back
+}
+send ~> all |`Promise.all` waits once, after the loop.|
+send <~ servers |All three answer after one second.| {count: 3}
+par {
+  ~ servers.requests key "Mail" field back = "1 s"
+  ~ servers.requests key "News" field back = "1 s"
+  ~ servers.requests key "Weather" field back = "1 s"
+}
+all ~> page |The page is ready after one second.|
+still "Same requests, one second" {
+  + page.fast = "1 s"
+}

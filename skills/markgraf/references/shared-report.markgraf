@@ -1,7 +1,6 @@
 # https://github.com/sindresorhus/p-memoize/pull/48
 # One server, same key, empty result cache. Both requests arrive before
 # a PDF exists. A document represents one build; arrows are subscriptions.
-min-font-size 8
 step before_start
 still "Ada" {
   + ada |Ada| {shape: user, transition: flip, style: info}

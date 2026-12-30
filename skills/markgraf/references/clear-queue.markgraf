@@ -1,6 +1,5 @@
 # https://github.com/sindresorhus/p-limit/pull/109
 # Two calls, concurrency: 1. Only B is still in the queue.
-min-font-size 8
 still "Upload two photos, one at a time" {
   + fn |Before #109
 `limitFunction`| {transition: flip, width: 118}
